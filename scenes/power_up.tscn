@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/power_up.gd" id="1_pu"]
+[ext_resource type="Script" path="res://scripts/PowerUp.cs" id="1_pu"]
 [ext_resource type="Shader" path="res://shaders/actor_outline.gdshader" id="2_shader"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]

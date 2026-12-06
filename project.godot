@@ -12,18 +12,18 @@ config_version=5
 
 config/name="nono"
 run/main_scene="uid://cemie5jly25y4"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 config/icon="res://assets/generated/logo_icon_frame_0.png"
 
 [autoload]
 
-GameState="*res://scripts/game_state.gd"
-Sfx="*res://scripts/sfx.gd"
-Fx="*res://scripts/fx.gd"
-Achievements="*res://scripts/achievements.gd"
+GameState="*res://scripts/GameState.cs"
+Sfx="*res://scripts/Sfx.cs"
+Fx="*res://scripts/Fx.cs"
+Achievements="*res://scripts/Achievements.cs"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
-Music="*res://scripts/music.gd"
-Debug="*res://scripts/debug.gd"
+Music="*res://scripts/Music.cs"
+Debug="*res://scripts/Debug.cs"
 
 [display]
 

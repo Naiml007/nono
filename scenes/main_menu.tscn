@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cemie5jly25y4"]
 
-[ext_resource type="Script" uid="uid://ccdl8wqmhlyf3" path="res://scripts/main_menu.gd" id="1_menu"]
-[ext_resource type="Script" uid="uid://b1ayamcbd8ups" path="res://scripts/space_backdrop.gd" id="3_wu84c"]
+[ext_resource type="Script" uid="uid://irw8n7qcljgj" path="res://scripts/MainMenu.cs" id="1_menu"]
 [ext_resource type="Texture2D" uid="uid://b3x22ks0x2r63" path="res://assets/generated/logo_banner_frame_0.png" id="5_logo"]
 [ext_resource type="PackedScene" uid="uid://4qd1v2u4qlnk" path="res://scenes/space_backdrop.tscn" id="6_backdrop"]
 
@@ -14,9 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="SpaceBackdrop" type="CanvasLayer" parent="." unique_id=654542121 instance=ExtResource("6_backdrop")]
-layer = -10
-script = ExtResource("3_wu84c")
+[node name="SpaceBackdrop" parent="." unique_id=654542121 instance=ExtResource("6_backdrop")]
 
 [node name="Center" type="CenterContainer" parent="." unique_id=983065057]
 layout_mode = 1
@@ -133,7 +130,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="SettingsPanel" type="PanelContainer" parent="SettingsOverlay/SettingsCenter" unique_id=825402553]
-custom_minimum_size = Vector2(400, 0)
+custom_minimum_size = Vector2(680, 0)
 layout_mode = 2
 theme_type_variation = &"OverlaysPanel"
 
@@ -141,63 +138,205 @@ theme_type_variation = &"OverlaysPanel"
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="SettingsTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=660685792]
+[node name="SettingsHeader" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=735694981]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="SettingsTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsHeader" unique_id=746299032]
 layout_mode = 2
 theme_type_variation = &"Title"
 text = "SETTINGS"
 horizontal_alignment = 1
 
-[node name="SettingsScroll" type="ScrollContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=2100000210]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-follow_focus = true
-horizontal_scroll_mode = 0
-
-[node name="SettingsContent" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll" unique_id=2100000211]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="WasdToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent" unique_id=1975196972]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 44)
-layout_mode = 2
-text = "WASD movement"
-
-[node name="MouseDashToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent" unique_id=1464649638]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 44)
-layout_mode = 2
-text = "Mouse click to dash"
-
-[node name="TouchToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent" unique_id=1464649639]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 44)
-layout_mode = 2
-text = "Touch controls"
-
-[node name="AudioHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent" unique_id=1023922732]
+[node name="SettingsSubtitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsHeader" unique_id=1116773698]
 layout_mode = 2
 theme_type_variation = &"Section"
-text = "VOLUME"
+text = "CONTROL  ·  AUDIO  ·  DISPLAY  ·  DATA"
 horizontal_alignment = 1
 
-[node name="MasterVolumeRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent" unique_id=2099574891]
-custom_minimum_size = Vector2(320, 0)
+[node name="SettingsHint" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsHeader" unique_id=1016149787]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Changes save automatically. Press ESC or DONE to return."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SettingsTabs" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=760262726]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MasterVolumeName" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent/MasterVolumeRow" unique_id=486437179]
+[node name="TabControlsButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsTabs" unique_id=1104588253]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Primary"
+text = "Controls"
+
+[node name="TabAudioButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsTabs" unique_id=394831780]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Ghost"
+text = "Audio"
+
+[node name="TabDisplayButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsTabs" unique_id=2123731856]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Ghost"
+text = "Display"
+
+[node name="TabDataButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsTabs" unique_id=2111158432]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Ghost"
+text = "Data"
+
+[node name="ControlsPage" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=765705103]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ControlsHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage" unique_id=1352357403]
+layout_mode = 2
+theme_type_variation = &"Section"
+text = "MOVEMENT & DASH"
+horizontal_alignment = 1
+
+[node name="ControlsHintLabel" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage" unique_id=1099931731]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Arrow keys always work. Optional inputs can be combined freely."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="WasdRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage" unique_id=1459897933]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WasdText" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/WasdRow" unique_id=1094211777]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="WasdTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/WasdRow/WasdText" unique_id=1408179923]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "WASD movement"
+
+[node name="WasdDesc" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/WasdRow/WasdText" unique_id=564743731]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Also move with W / A / S / D."
+autowrap_mode = 3
+
+[node name="WasdToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/WasdRow" unique_id=1941469329]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+
+[node name="MouseDashRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage" unique_id=2057988959]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MouseDashText" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/MouseDashRow" unique_id=1493459171]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="MouseDashTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/MouseDashRow/MouseDashText" unique_id=173500451]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "Mouse click to dash"
+
+[node name="MouseDashDesc" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/MouseDashRow/MouseDashText" unique_id=617530775]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Left-click anywhere in-game to dash."
+autowrap_mode = 3
+
+[node name="MouseDashToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/MouseDashRow" unique_id=657600509]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+
+[node name="TouchRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage" unique_id=2074668596]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TouchText" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/TouchRow" unique_id=2000286088]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TouchTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/TouchRow/TouchText" unique_id=1903290083]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "Touch controls"
+
+[node name="TouchDesc" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/TouchRow/TouchText" unique_id=840421571]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Show the virtual joystick and DASH / PAUSE buttons on touch devices."
+autowrap_mode = 3
+
+[node name="TouchToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage/TouchRow" unique_id=1846794310]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+
+[node name="ControlsActiveHint" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/ControlsPage" unique_id=985241079]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
+text = "Active: WASD / Arrows · Space / Shift / Click / Touch"
+horizontal_alignment = 1
+
+[node name="AudioPage" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=1262380024]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AudioHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage" unique_id=104967400]
+layout_mode = 2
+theme_type_variation = &"Section"
+text = "VOLUME MIXER"
+horizontal_alignment = 1
+
+[node name="AudioHintLabel" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage" unique_id=2062278563]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Master controls everything. Music and SFX scale independently."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="MasterVolumeRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage" unique_id=1602222267]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MasterVolumeName" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/MasterVolumeRow" unique_id=597958855]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(92, 0)
 layout_mode = 2
 theme_type_variation = &"Body"
 text = "Master"
 
-[node name="MasterVolumeSlider" type="HSlider" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent/MasterVolumeRow" unique_id=1958817629]
+[node name="MasterVolumeSlider" type="HSlider" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/MasterVolumeRow" unique_id=371829745]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -205,28 +344,29 @@ max_value = 1.0
 step = 0.02
 value = 1.0
 
-[node name="MasterVolumeValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent/MasterVolumeRow" unique_id=504750863]
+[node name="MasterVolumeValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/MasterVolumeRow" unique_id=1046979872]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 0)
+custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
-theme_type_variation = &"Small"
+theme_type_variation = &"Body"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="MusicVolumeRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent" unique_id=378533364]
-custom_minimum_size = Vector2(320, 0)
+[node name="MusicVolumeRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage" unique_id=319632358]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
-[node name="MusicVolumeName" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent/MusicVolumeRow" unique_id=10874255]
+[node name="MusicVolumeName" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/MusicVolumeRow" unique_id=1309620224]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(92, 0)
 layout_mode = 2
 theme_type_variation = &"Body"
 text = "Music"
 
-[node name="MusicVolumeSlider" type="HSlider" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent/MusicVolumeRow" unique_id=388506265]
+[node name="MusicVolumeSlider" type="HSlider" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/MusicVolumeRow" unique_id=1352417042]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -234,28 +374,29 @@ max_value = 1.0
 step = 0.02
 value = 1.0
 
-[node name="MusicVolumeValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsScroll/SettingsContent/MusicVolumeRow" unique_id=1115773723]
+[node name="MusicVolumeValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/MusicVolumeRow" unique_id=495343260]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 0)
+custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
-theme_type_variation = &"Small"
+theme_type_variation = &"Body"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="SfxVolumeRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=1855985463]
-custom_minimum_size = Vector2(320, 0)
+[node name="SfxVolumeRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage" unique_id=1881557083]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
-[node name="SfxVolumeName" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SfxVolumeRow" unique_id=806113530]
+[node name="SfxVolumeName" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/SfxVolumeRow" unique_id=1671410139]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(92, 0)
 layout_mode = 2
 theme_type_variation = &"Body"
 text = "SFX"
 
-[node name="SfxVolumeSlider" type="HSlider" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SfxVolumeRow" unique_id=1001606857]
+[node name="SfxVolumeSlider" type="HSlider" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/SfxVolumeRow" unique_id=1230661414]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -263,51 +404,172 @@ max_value = 1.0
 step = 0.02
 value = 1.0
 
-[node name="SfxVolumeValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SfxVolumeRow" unique_id=76598997]
+[node name="SfxVolumeValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage/SfxVolumeRow" unique_id=1941189812]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 0)
+custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
-theme_type_variation = &"Small"
+theme_type_variation = &"Body"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="DisplayHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=897253862]
+[node name="AudioTestButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/AudioPage" unique_id=1738992283]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"Ghost"
+text = "Test SFX"
+
+[node name="DisplayPage" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=147140283]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DisplayHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage" unique_id=323938053]
 layout_mode = 2
 theme_type_variation = &"Section"
-text = "DISPLAY"
+text = "DISPLAY & MOTION"
 horizontal_alignment = 1
 
-[node name="FullscreenToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=950651568]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 44)
+[node name="DisplayHintLabel" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage" unique_id=738686980]
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Applies immediately. Motion settings affect the starfield backdrop."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FullscreenRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage" unique_id=1253423034]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FullscreenText" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/FullscreenRow" unique_id=631995621]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="FullscreenTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/FullscreenRow/FullscreenText" unique_id=713566795]
+layout_mode = 2
+theme_type_variation = &"Body"
 text = "Fullscreen"
 
-[node name="DangerHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=199418428]
+[node name="FullscreenDesc" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/FullscreenRow/FullscreenText" unique_id=680935541]
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
-theme_type_variation = &"Section"
-text = "DATA"
+theme_type_variation = &"BodyMuted"
+text = "Use the whole screen instead of a window."
+autowrap_mode = 3
+
+[node name="FullscreenToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/FullscreenRow" unique_id=761259057]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+
+[node name="ReduceMotionRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage" unique_id=1711387777]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ReduceMotionText" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/ReduceMotionRow" unique_id=1472215625]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="ReduceMotionTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/ReduceMotionRow/ReduceMotionText" unique_id=116749272]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "Reduce background motion"
+
+[node name="ReduceMotionDesc" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/ReduceMotionRow/ReduceMotionText" unique_id=483265942]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Freezes backdrop parallax and star twinkle for a calmer screen."
+autowrap_mode = 3
+
+[node name="ReduceMotionToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage/ReduceMotionRow" unique_id=1072057288]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+
+[node name="DisplayStatusLabel" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DisplayPage" unique_id=2113635159]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
+text = "Windowed · Full motion"
 horizontal_alignment = 1
 
-[node name="ResetProgressButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=649123462]
+[node name="DataPage" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=2117815291]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 44)
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DangerHeader" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage" unique_id=755527027]
+layout_mode = 2
+theme_type_variation = &"Section"
+text = "PROGRESS DATA"
+horizontal_alignment = 1
+
+[node name="DataHintLabel" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage" unique_id=1513263371]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Your best score and achievements are stored locally on this device."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BestScoreRow" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage" unique_id=1073961061]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BestScoreTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage/BestScoreRow" unique_id=1400210353]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "Best score"
+
+[node name="BestScoreValue" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage/BestScoreRow" unique_id=1485344984]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Gold"
+text = "0"
+horizontal_alignment = 2
+
+[node name="DangerHintLabel" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage" unique_id=1808419169]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"BodyMuted"
+text = "Resetting deletes your best score and every achievement. This cannot be undone."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ResetProgressButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/DataPage" unique_id=1153695120]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_type_variation = &"Danger"
 text = "Reset progress"
 
-[node name="ReduceMotionToggle" type="CheckButton" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=1464649640]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 44)
+[node name="SettingsFooter" type="HBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=556448256]
 layout_mode = 2
-text = "Reduce background motion"
+theme_override_constants/separation = 12
 
-[node name="BackButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox" unique_id=900109791]
+[node name="ResetDefaultsButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsFooter" unique_id=829226021]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 52)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"Ghost"
-text = "BACK"
+text = "Reset defaults"
+
+[node name="BackButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsPanel/SettingsVBox/SettingsFooter" unique_id=1348939777]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Primary"
+text = "DONE"
 
 [node name="AchievementsOverlay" type="Control" parent="." unique_id=502710567]
 unique_name_in_owner = true
