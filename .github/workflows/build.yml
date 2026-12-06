@@ -5,9 +5,22 @@ name: Build & Test
 #   - pushes to main             -> + Windows AND Android artifacts
 #   - tag vX.Y.Z or manual run   -> + Windows + Android artifacts
 #
-# NOTE: this project uses the MONO (.NET) build of Godot 4.7.2 (pure GDScript,
-# no C# code, but the mono engine + mono export templates are required), so all
-# jobs use the godot-ci MONO docker image.
+# NOTE: this is a C# (.NET) Godot 4.7.2 project, so the mono editor +
+# mono export templates are required and all jobs use the godot-ci
+# MONO docker image.
+#
+# Speed/robustness notes:
+#   - Every godot invocation is wrapped in `timeout`, and every job/step
+#     has a timeout-minutes cap. A hung test (e.g. a C# test whose async
+#     Run() never reaches Quit()) now fails fast naming the test instead
+#     of burning an hour (GitHub's default job timeout is 6h).
+#   - The C# solution is built explicitly before tests run. Without
+#     .godot/mono/temp/bin/Debug/nono.dll the test scene's script fails
+#     to load, nothing ever calls Quit(), and the process hangs.
+#   - Imported resources, NuGet packages and the Gradle cache are
+#     restored via actions/cache.
+#   - concurrency cancels superseded runs on the same ref.
+
 on:
   push:
     branches:
@@ -17,28 +30,58 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 env:
   GODOT_VERSION: 4.7.2
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  DOTNET_NOLOGO: "true"
 
 jobs:
   # ---------------------------------------------------------------------------
-  # TEST: run the headless GDScript test suite on every branch/PR
+  # TEST: build the C# solution, then run every tests/*_test.tscn headless
   # ---------------------------------------------------------------------------
   test:
     name: Headless tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container:
       image: barichello/godot-ci:mono-4.7.2
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          lfs: true
+          fetch-depth: 1
+
+      - name: Cache imported resources
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: ${{ runner.os }}-godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', 'export_presets.cfg', 'assets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            /root/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('nono.csproj', 'nono.sln') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
 
       # The image installs the engine config + mono export templates under
       # /root/, but GitHub Actions container jobs run with HOME=/github/home,
       # so move them where the godot binary will look for them.
       - name: Setup Godot (mono templates + editor settings)
+        timeout-minutes: 2
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
           mkdir -v -p ~/.config/
@@ -46,29 +89,48 @@ jobs:
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono
 
       - name: Import project (build the .godot cache)
+        timeout-minutes: 5
         run: |
-          godot --headless --path . --import --quit
+          timeout 300 godot --headless --path . --import --quit
+
+      # Build the game assembly BEFORE running any scene that attaches C#
+      # scripts. Skipping this leaves test scenes script-less (no Quit()
+      # call) and the headless process runs forever.
+      - name: Build C# solution
+        timeout-minutes: 10
+        run: |
+          if command -v dotnet >/dev/null 2>&1; then
+            timeout 300 dotnet build nono.csproj -c Debug --nologo
+          else
+            timeout 300 godot --headless --path . --build-solutions --quit
+          fi
 
       - name: Run headless tests
-        # Each tests/*_test.tscn runs its assertions, prints "PASS: ..." /
-        # "FAIL: ..." and quits. A test fails the build if it prints a "FAIL:"
-        # line, if its own "failures=N" summary is non-zero, or if it crashes
-        # (non-zero exit, e.g. a script error).
+        timeout-minutes: 5
+        # Each tests/*_test.tscn runs its assertions, prints "PASS: ... /
+        # FAIL: ..." and quits. A test fails the build if it prints a "FAIL:"
+        # line, if its own "failures=N" summary is non-zero, if it crashes,
+        # or if it times out (a hung test exits 124 from `timeout`).
         #
         # NOTE: the summary line is "... failures=0 ...", so a plain
-        # case-insensitive grep for "FAIL" matches EVERY passing test. Match the
-        # two real signals precisely instead: a "FAIL:" line, or failures=<1-9>.
+        # case-insensitive grep for "FAIL" matches EVERY passing test. Match
+        # the two real signals precisely instead: a "FAIL:" line, or
+        # failures=<1-9>.
         run: |
           set -e
           fail=0
           for file in tests/*_test.tscn; do
             name="$(basename "$file")"
             echo "==== Running $name ===="
-            if output="$(godot --headless --path . "$file" 2>&1)"; then
-              echo "$output"
-            else
-              code=$?
-              echo "$output"
+            code=0
+            output="$(timeout 180 godot --headless --path . "$file" 2>&1)" || code=$?
+            echo "$output"
+            if [ "$code" -eq 124 ]; then
+              echo "::error::$name timed out after 180s (hung test: missing Quit() or never-completing await?)"
+              fail=1
+              continue
+            fi
+            if [ "$code" -ne 0 ]; then
               echo "::error::$name crashed with exit code $code"
               fail=1
               continue
@@ -90,6 +152,7 @@ jobs:
   export-windows:
     name: Export Windows
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container:
       image: barichello/godot-ci:mono-4.7.2
     needs: test
@@ -98,9 +161,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          lfs: true
+          fetch-depth: 1
+
+      - name: Cache imported resources
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: ${{ runner.os }}-godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', 'export_presets.cfg', 'assets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            /root/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('nono.csproj', 'nono.sln') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
 
       - name: Setup Godot (mono templates + editor settings)
+        timeout-minutes: 2
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
           mkdir -v -p ~/.config/
@@ -108,8 +190,9 @@ jobs:
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono
 
       - name: Import project (fresh clone needs the .godot cache)
+        timeout-minutes: 5
         run: |
-          godot --headless --path . --import --quit
+          timeout 300 godot --headless --path . --import --quit
 
       # builds/ is gitignored, so a fresh checkout has no such directory and
       # Godot refuses ("Prepare Template: The given export path doesn't
@@ -119,8 +202,9 @@ jobs:
 
       # Preset uses embed_pck=false -> both nono.exe and nono.pck are produced.
       - name: Export Windows release
+        timeout-minutes: 10
         run: |
-          godot --headless --path . --export-release "Windows Desktop" builds/nono.exe
+          timeout 600 godot --headless --path . --export-release "Windows Desktop" builds/nono.exe
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5
@@ -128,6 +212,8 @@ jobs:
           name: nono-windows
           path: builds/
           if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
 
   # ---------------------------------------------------------------------------
   # EXPORT ANDROID: build the APK on main / tags / manual (slow gradle build)
@@ -135,6 +221,7 @@ jobs:
   export-android:
     name: Export Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     container:
       image: barichello/godot-ci:mono-4.7.2
     needs: test
@@ -143,9 +230,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          lfs: true
+          fetch-depth: 1
+
+      - name: Cache imported resources
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: ${{ runner.os }}-godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', 'export_presets.cfg', 'assets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            /root/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('nono.csproj', 'nono.sln') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            /root/.gradle/caches
+            /root/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg', 'nono.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-${{ env.GODOT_VERSION }}-
 
       - name: Setup Godot (mono templates + editor settings)
+        timeout-minutes: 2
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
           mkdir -v -p ~/.config/
@@ -153,8 +271,9 @@ jobs:
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono
 
       - name: Import project (fresh clone needs the .godot cache)
+        timeout-minutes: 5
         run: |
-          godot --headless --path . --import --quit
+          timeout 300 godot --headless --path . --import --quit
 
       # See export-windows: builds/ is gitignored and must exist before export.
       - name: Prepare export directory
@@ -164,9 +283,10 @@ jobs:
       # matching platform/build-tools when sdkmanager is on PATH (best effort -
       # falls back to whatever the image has).
       - name: Ensure Android SDK packages
+        timeout-minutes: 10
         run: |
           if command -v sdkmanager >/dev/null; then
-            sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
+            timeout 600 sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
           else
             echo "sdkmanager not found; using the image's bundled SDK"
           fi
@@ -183,8 +303,9 @@ jobs:
       # secrets are needed. A release-signed APK would require configuring a
       # keystore + GitHub secrets (see repo docs) and --export-release.
       - name: Export Android (debug, signed with debug keystore)
+        timeout-minutes: 25
         run: |
-          godot --headless --path . --install-android-build-template --export-debug "Android" builds/nono.apk
+          timeout 1500 godot --headless --path . --install-android-build-template --export-debug "Android" builds/nono.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5
@@ -192,3 +313,5 @@ jobs:
           name: nono-android
           path: builds/nono.apk
           if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
