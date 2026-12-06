@@ -479,6 +479,3 @@ text = "Menu"
 [node name="TouchControls" parent="." unique_id=1589367961 instance=ExtResource("10_touch")]
 unique_name_in_owner = true
 
-[connection signal="pressed" from="GameOver/GameOverPanel/Center/Panel/VBox/GameOverMenuButton" to="." method="_to_menu"]
-[connection signal="pressed" from="PauseLayer/PausePanel/Center/PauseSurface/VBox/ResumeButton" to="." method="_on_resume_pressed"]
-[connection signal="pressed" from="PauseLayer/PausePanel/Center/PauseSurface/VBox/PauseMenuButton" to="." method="_to_menu"]

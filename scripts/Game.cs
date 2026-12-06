@@ -52,6 +52,9 @@ public partial class Game : Node2D
     private Node2D _playerCam;
     private Node2D _bossCam;
     private PauseMenu _pausePanel;
+    private Button _gameOverMenuButton;
+    private Button _pauseResumeButton;
+    private Button _pauseMenuButton;
     private TouchControls _touchControls;
     private CanvasLayer _hudCanvas;
 
@@ -128,6 +131,9 @@ public partial class Game : Node2D
         _newBest = GetNode<Label>("%NewBest");
         _retryButton = GetNode<Button>("%RetryButton");
         _menuButton = GetNode<Button>("%MenuButton");
+        _gameOverMenuButton = GetNode<Button>("GameOver/GameOverPanel/Center/Panel/VBox/GameOverMenuButton");
+        _pauseResumeButton = GetNode<Button>("%ResumeButton");
+        _pauseMenuButton = GetNode<Button>("PauseLayer/PausePanel/Center/PauseSurface/VBox/PauseMenuButton");
         _upgradePanel = GetNode<Control>("%UpgradePanel");
         _upgradeCards = GetNode<HBoxContainer>("%Cards");
         _upgradeHint = GetNode<Label>("%Hint");
@@ -186,6 +192,15 @@ public partial class Game : Node2D
         }
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == (int)DisplayServer.WindowEvent.FocusIn && GetTree().Paused && _pausePanel != null && _pausePanel.Visible)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            _pauseResumeButton?.CallDeferred("grab_focus");
+        }
+    }
+
     // Simplified implementations - full game logic would mirror game.gd
     // This is a compilation-ready skeleton that preserves the structure
 
@@ -223,6 +238,9 @@ public partial class Game : Node2D
     {
         _menuButton.Pressed += ToMenu;
         _retryButton.Pressed += Retry;
+        _gameOverMenuButton.Pressed += ToMenu;
+        _pauseResumeButton.Pressed += OnResumePressed;
+        _pauseMenuButton.Pressed += ToMenu;
         _pausePanel.ResumeRequested += OnResumePressed;
         _gs.ScoreChanged += OnScoreChanged;
         _player.HealthChanged += OnHealthChanged;
@@ -239,6 +257,11 @@ public partial class Game : Node2D
         GetTree().Paused = paused;
         _pausePanel.Visible = paused;
         if (_touchControls != null) _touchControls.SetControlsEnabled(!paused);
+        if (paused)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            _pauseResumeButton?.CallDeferred("grab_focus");
+        }
     }
 
     private void OnResumePressed() => SetPaused(false);
